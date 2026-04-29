@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小袁 · 五一快乐</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;500;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: #0a0a1a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── 星空粒子画布 ── */
+  #starfield {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── 主卡片 ── */
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 640px;
+    max-width: 92vw;
+    background: radial-gradient(
+      ellipse at 20% 10%,
+      rgba(120, 60, 255, 0.25),
+      rgba(10, 10, 30, 0.92) 70%
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(180, 140, 255, 0.2);
+    border-radius: 40px;
+    padding: 56px 48px 48px;
+    text-align: center;
+    box-shadow:
+      0 0 60px rgba(120, 60, 255, 0.15),
+      0 0 180px rgba(120, 60, 255, 0.06),
+      inset 0 1px 0 rgba(255,255,255,0.06);
+    animation: cardIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes cardIn {
+    0% { opacity: 0; transform: translateY(40px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── 发光标题 ── */
+  .title {
+    font-size: clamp(2.4rem, 8vw, 4.2rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #f9e56a, #f5a623 30%, #e86aff 70%, #6e8aff);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradShift 4s ease-in-out infinite alternate;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 20px rgba(245, 166, 35, 0.3));
+  }
+
+  @keyframes gradShift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.6em;
+    margin-bottom: 32px;
+    padding-top: 4px;
+  }
+
+  /* ── 分隔线 ── */
+  .divider {
+    width: 80px;
+    height: 2px;
+    margin: 0 auto 28px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(200, 160, 255, 0.5), transparent);
+  }
+
+  /* ── 祝福文案 ── */
+  .message {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.72);
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+  .message strong {
+    font-weight: 500;
+    color: rgba(255, 215, 120, 0.95);
+  }
+  .message .emoji {
+    display: inline-block;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* ── 浮动 emoji 装饰 ── */
+  .floating-emojis {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 32px;
+    font-size: 2rem;
+  }
+  .floating-emojis span {
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+  }
+  .floating-emojis span:nth-child(2) { animation-delay: 0.4s; }
+  .floating-emojis span:nth-child(3) { animation-delay: 0.8s; }
+  .floating-emojis span:nth-child(4) { animation-delay: 1.2s; }
+  .floating-emojis span:nth-child(5) { animation-delay: 1.6s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-10px) rotate(-6deg); }
+    50% { transform: translateY(-4px) rotate(4deg); }
+    75% { transform: translateY(-8px) rotate(-2deg); }
+  }
+
+  /* ── 日期 ── */
+  .date {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.3em;
+    font-weight: 300;
+  }
+
+  /* ── 光晕 ── */
+  .glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-orb--1 {
+    width: 320px; height: 320px;
+    background: rgba(120, 60, 255, 0.18);
+    top: -100px; left: -80px;
+    animation: orbDrift1 8s ease-in-out infinite alternate;
+  }
+  .glow-orb--2 {
+    width: 260px; height: 260px;
+    background: rgba(245, 166, 35, 0.10);
+    bottom: -60px; right: -60px;
+    animation: orbDrift2 10s ease-in-out infinite alternate;
+  }
+
+  @keyframes orbDrift1 {
+    0%   { transform: translate(0, 0); }
+    100% { transform: translate(60px, 40px); }
+  }
+  @keyframes orbDrift2 {
+    0%   { transform: translate(0, 0); }
+    100% { transform: translate(-50px, -30px); }
+  }
+
+  /* ── 粒子坠落（由 JS 生成） ── */
+</style>
+</head>
+<body>
+
+  <!-- 光晕 -->
+  <div class="glow-orb glow-orb--1"></div>
+  <div class="glow-orb glow-orb--2"></div>
+
+  <!-- 星空 canvas -->
+  <canvas id="starfield"></canvas>
+
+  <!-- 主卡片 -->
+  <div class="card">
+    <div class="title">小袁</div>
+    <div class="subtitle">五 一 快 乐</div>
+    <div class="divider"></div>
+
+    <div class="floating-emojis">
+      <span>🌸</span>
+      <span>✨</span>
+      <span>🎉</span>
+      <span>💫</span>
+      <span>🌿</span>
+    </div>
+
+    <div class="message">
+      愿这个假期<br>
+      <strong>阳光正好 · 微风不燥</strong><br>
+      放下忙碌，好好犒劳自己 <span class="emoji">😊</span>
+    </div>
+
+    <div class="divider"></div>
+    <div class="date">2026 · 五一</div>
+  </div>
+
+<script>
+  // ── 星空粒子 ──
+  (function() {
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let w, h;
+    const stars = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+
+    function initStars(count) {
+      stars.length = 0;
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.6 + 0.3,
+          alpha: Math.random() * 0.7 + 0.3,
+          speed: Math.random() * 0.3 + 0.05,
+          drift: Math.random() * 0.2 - 0.1,
+        });
+      }
+    }
+
+    function drawStars(time) {
+      ctx.clearRect(0, 0, w, h);
+
+      for (const s of stars) {
+        s.y -= s.speed;
+        s.x += s.drift * Math.sin(time * 0.0005 + s.x * 0.01);
+        if (s.y < -4) {
+          s.y = h + 4;
+          s.x = Math.random() * w;
+        }
+        if (s.x < -4) s.x = w + 4;
+        if (s.x > w + 4) s.x = -4;
+
+        const brightness = s.alpha * (0.7 + 0.3 * Math.sin(time * 0.001 + s.x * 0.05));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(200, 190, 255, ${brightness})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(drawStars);
+    }
+
+    window.addEventListener('resize', () => {
+      resize();
+      initStars(180);
+    });
+
+    resize();
+    initStars(180);
+    requestAnimationFrame(drawStars);
+  })();
+</script>
+
+</body>
+</html>
